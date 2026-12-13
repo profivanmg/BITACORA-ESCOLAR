@@ -1,0 +1,41 @@
+name: Generar APK Bitacora
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Preparar proyecto Capacitor
+        run: |
+          mkdir -p www assets
+          HTML_FILE=$(find . -maxdepth 3 -iname "*.html" -not -path "./www/*" -not -path "./android/*" | head -n 1)
+          IMG_FILE=$(find . -maxdepth 3 \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) -not -path "./assets/*" -not -path "./android/*" | head -n 1)
+          cp "$HTML_FILE" www/index.html
+          pip install pillow || python3 -m pip install pillow --break-system-packages
+          python3 -c "from PIL import Image; Image.open('$IMG_FILE').convert('RGBA').resize((1024, 1024)).save('assets/icon.png')"
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/assets
+          npx cap init "Bitacora Escolar" "com.escuela.bitacora" --web-dir=www
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+      - name: Compilar APK
+        run: |
+          cd android
+          sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|g' build.gradle
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Subir APK listo
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bitacora-Escolar-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
