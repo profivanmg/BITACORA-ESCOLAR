@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bitácora Escolar Multi-Escuela</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-dark: #0a355c;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --green: #16a34a;
+    --red: #dc2626;
+    --blue: #2563eb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    position: relative;
+  }
+  .app-watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    width: 440px;
+    max-width: 78vw;
+    opacity: 0.065;
+    pointer-events: none;
+    z-index: 999;
+    user-select: none;
+  }
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Selector de Escuelas */
+  .school-switcher {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .school-switcher-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .school-switcher label {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .school-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .school-tab {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #93c5fd;
+    background: #fff;
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: all 0.15s;
+  }
+  .school-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25);
+  }
+
+  .header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .header-bar h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    color: var(--primary);
+  }
+  .folio-badge {
+    background: #fef2f2;
+    border: 1.5px solid #fecaca;
+    color: var(--red);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .folio-badge input {
+    width: 72px;
+    text-align: center;
+    font-weight: 800;
+    color: var(--red);
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 4px;
+    font-size: 1rem;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin: 18px 0 10px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .inst-grid {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    background: rgba(248, 250, 252, 0.92);
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    align-items: center;
+  }
+  .logo-box {
+    width: 100px;
+    height: 100px;
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    background: #fff;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 4px;
+  }
+  .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: 2fr 1.2fr 0.7fr 0.7fr; gap: 12px; }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input[type="text"], input[type="date"], input[type="time"], select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.98rem;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text);
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+  }
+  textarea { resize: vertical; min-height: 92px; }
+
+  /* Opciones de Incidencia */
+  .inc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .inc-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.94rem;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .inc-option input {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+  .inc-option.checked {
+    background: #fef2f2;
+    border-color: var(--red);
+    color: #991b1b;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-outline { background: #f8fafc; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-danger { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+  .btn-sm { padding: 8px 12px; font-size: 0.88rem; border-radius: 8px; }
+
+  .actions-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 2px solid #e2e8f0;
+  }
+
+  /* Historial */
+  .history-panel {
+    margin-top: 28px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .history-top h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--primary);
+  }
+  .history-search {
+    max-width: 320px;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .history-item {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .history-info strong { color: var(--primary); }
+  .history-tags {
+    font-size: 0.85rem;
+    color: #b91c1c;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  /* Modal Vista Previa PDF */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .report-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 820px;
+    max-height: 92vh;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+  }
+  .report-modal-bar {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .report-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    position: relative;
+    background: #fff;
+    color: #000;
+    font-family: Arial, sans-serif;
+  }
+  .rep-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    width: 360px;
+    max-width: 75%;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .rep-content { position: relative; z-index: 1; }
+  .pdf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #000;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .pdf-logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+  }
+  .pdf-box {
+    border: 1px solid #333;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .pdf-box-title {
+    font-weight: bold;
+    background: #e2e8f0;
+    padding: 4px 8px;
+    margin: -8px -10px 8px -10px;
+    border-bottom: 1px solid #333;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .pdf-signs {
+    margin-top: 48px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+  }
+  .sign-col {
+    flex: 1;
+    border-top: 1px solid #000;
+    text-align: center;
+    padding-top: 5px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 2000;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 768px) {
+    .inst-grid { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzIwIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJsdWVHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBmNGM4MSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZDRlZDgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxnIHRyYW5zZm9ybT0ic2tld1goLTEyKSB0cmFuc2xhdGUoNDUsIDEwKSI+CiAgICA8cGF0aCBkPSJNIDMwIDU1IEwgMjM1IDI1IEwgMjI1IDUyIEwgMTU1IDYyIEwgMTI4IDIxNSBDIDE4NSAyMTAgMjY1IDE4OCAzMzUgMTYyIEMgMjU1IDIxNSAxNTUgMjUyIDcyIDI1MiBDIDQyIDI1MiAzOCAyMzIgNDUgMjA4IEwgODUgNzIgTCAyMiA4MCBaIiBmaWxsPSJ1cmwoI2JsdWVHcmFkKSIvPgogICAgPHRleHQgeD0iMTk1IiB5PSIxMjgiIGZvbnQtZmFtaWx5PSJBcmlhbCBCbGFjaywgSW1wYWN0LCBzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjY4IiBmaWxsPSIjMGY0YzgxIiBsZXR0ZXItc3BhY2luZz0iMiI+VkFOPC90ZXh0PgogICAgPHRleHQgeD0iMTkwIiB5PSIxNzIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjQwIiBmaWxsPSIjNDc1NTY5IiBzdHJva2U9IiNlYWIzMDgiIHN0cm9rZS13aWR0aD0iMS4yIiBsZXR0ZXItc3BhY2luZz0iMyI+TUVOREVaPC90ZXh0PgogICAgPHBhdGggZD0iTSAxODUgMTg2IEwgNDQ1IDE4MiBMIDQzNSAxOTAgTCAxODMgMTkzIFoiIGZpbGw9IiMwZjRjODEiLz4KICAgIDxwYXRoIGQ9Ik0gMTgyIDE5OCBMIDQxNSAxOTUgTCA0MDUgMjAyIEwgMTgwIDIwNCBaIiBmaWxsPSIjNjQ3NDhiIi8+CiAgPC9nPgo8L3N2Zz4=" class="app-watermark" alt="">
+
+<div class="container">
+  <!-- Selector de Escuelas -->
+  <div class="school-switcher">
+    <div class="school-switcher-left">
+      <label>🏫 Plantel / Escuela:</label>
+      <div class="school-tabs" id="schoolTabs"></div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-primary btn-sm" onclick="addSchool()">+ Agregar Escuela</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteCurrentSchool()" title="Eliminar escuela actual">🗑️</button>
+    </div>
+  </div>
+
+  <!-- Encabezado y Folio Consecutivo -->
+  <div class="header-bar">
+    <h1>📒 Bitácora Escolar de Incidencias</h1>
+    <div class="folio-badge">
+      <span>FOLIO:</span>
+      <input type="text" id="folioInput" value="001" onchange="updateManualFolio()">
+    </div>
+  </div>
+
+  <!-- Datos de la Escuela (independientes por plantel) -->
+  <div class="section-title">1. Datos de la Institución (Plantel Activo)</div>
+  <div class="inst-grid">
+    <div class="logo-box" onclick="document.getElementById('logoUpload').click()" title="Toca para subir escudo escolar">
+      <img id="logoPreview" style="display:none;" alt="Escudo">
+      <span id="logoPlaceholder">📷 Subir Escudo Escolar</span>
+      <input type="file" id="logoUpload" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
+    </div>
+    <div class="grid-3">
+      <div class="field" style="grid-column: span 2;">
+        <label>Nombre de la Escuela</label>
+        <input type="text" id="schoolName" placeholder="Ej. Esc. Sec. Gral. No. 15" oninput="saveSchoolMeta()">
+      </div>
+      <div class="field">
+        <label>CCT</label>
+        <input type="text" id="schoolCCT" placeholder="Ej. 15DES0015X" oninput="saveSchoolMeta()">
+      </div>
+      <div class="field">
+        <label>Turno</label>
+        <select id="schoolShift" onchange="saveSchoolMeta()">
+          <option value="Matutino">Matutino</option>
+          <option value="Vespertino">Vespertino</option>
+          <option value="Tiempo Completo">Tiempo Completo</option>
+          <option value="Discontinuo">Discontinuo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Docente que reporta</label>
+        <input type="text" id="teacherName" placeholder="Nombre del docente" oninput="saveSchoolMeta()">
+      </div>
+      <div class="field">
+        <label>Director(a) del Plantel</label>
+        <input type="text" id="directorName" placeholder="Nombre del director(a)" oninput="saveSchoolMeta()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Fecha, Hora y Datos del Alumno -->
+  <div class="section-title">2. Datos del Reporte y Alumno</div>
+  <div class="grid-2" style="margin-bottom:12px;">
+    <div class="field">
+      <label>Fecha del Reporte (Automática)</label>
+      <input type="date" id="reportDate">
+    </div>
+    <div class="field">
+      <label>Hora del Reporte (Automática)</label>
+      <input type="time" id="reportTime">
+    </div>
+  </div>
+  <div class="grid-4">
+    <div class="field">
+      <label>Nombre Completo del Alumno</label>
+      <input type="text" id="studentName" placeholder="Apellidos y Nombre(s)">
+    </div>
+    <div class="field">
+      <label>Materia / Asignatura</label>
+      <input type="text" id="subjectName" placeholder="Ej. Matemáticas">
+    </div>
+    <div class="field">
+      <label>Grado</label>
+      <input type="text" id="gradeName" placeholder="Ej. 2°">
+    </div>
+    <div class="field">
+      <label>Grupo</label>
+      <input type="text" id="groupName" placeholder="Ej. A">
+    </div>
+  </div>
+
+  <!-- Tipo de Incidencia -->
+  <div class="section-title">3. Tipo de Incidencia (Selecciona una o más)</div>
+  <div class="inc-grid" id="incidentTypesGrid"></div>
+
+  <!-- Descripción y Acuerdos -->
+  <div class="section-title">4. Descripción y Acuerdos</div>
+  <div class="field" style="margin-bottom:12px;">
+    <label>Título de la Incidencia</label>
+    <input type="text" id="incidentTitle" placeholder="Ej. Incumplimiento reiterado y falta de respeto en clase">
+  </div>
+  <div class="grid-2">
+    <div class="field">
+      <label>Descripción detallada de los hechos</label>
+      <textarea id="incidentDesc" placeholder="Describe brevemente lo sucedido, lugar y circunstancias..."></textarea>
+    </div>
+    <div class="field">
+      <label>Acuerdos y Compromisos</label>
+      <textarea id="incidentAgreements" placeholder="Establece los compromisos del alumno, padre/tutor y seguimiento escolar..."></textarea>
+    </div>
+  </div>
+
+  <div class="field" style="margin-top:12px;">
+    <label>Nombre de Madre, Padre o Tutor (para firma)</label>
+    <input type="text" id="parentName" placeholder="Nombre completo del padre, madre o tutor (opcional)">
+  </div>
+
+  <!-- Botones de Acción -->
+  <div class="actions-bar">
+    <button class="btn btn-outline" onclick="resetFormForNew()">🧹 Limpiar Formulario (Nuevo Reporte)</button>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="saveReport(false)">💾 Guardar en Historial</button>
+      <button class="btn btn-green" onclick="saveReport(true)">📄 Guardar y Ver / Compartir PDF</button>
+    </div>
+  </div>
+
+  <!-- Historial del Plantel Activo -->
+  <div class="history-panel">
+    <div class="history-top">
+      <h2>🗂️ Historial de Reportes (<span id="histSchoolLabel">Escuela 1</span>)</h2>
+      <input type="text" id="historySearch" class="history-search" placeholder="🔍 Buscar por alumno, folio o fecha..." oninput="renderHistory()">
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- Modal Vista Previa PDF -->
+<div class="modal-backdrop" id="pdfModal">
+  <div class="report-modal">
+    <div class="report-modal-bar">
+      <strong>📄 Vista Previa del Reporte de Incidencia</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green btn-sm" onclick="exportReportPDF()">📤 Guardar / Compartir PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="closePdfModal()">Cerrar</button>
+      </div>
+    </div>
+    <div class="report-modal-body" id="pdfPreviewBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Guardado</div>
+
+<script>
+  const WATERMARK_SRC = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzIwIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJsdWVHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBmNGM4MSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZDRlZDgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxnIHRyYW5zZm9ybT0ic2tld1goLTEyKSB0cmFuc2xhdGUoNDUsIDEwKSI+CiAgICA8cGF0aCBkPSJNIDMwIDU1IEwgMjM1IDI1IEwgMjI1IDUyIEwgMTU1IDYyIEwgMTI4IDIxNSBDIDE4NSAyMTAgMjY1IDE4OCAzMzUgMTYyIEMgMjU1IDIxNSAxNTUgMjUyIDcyIDI1MiBDIDQyIDI1MiAzOCAyMzIgNDUgMjA4IEwgODUgNzIgTCAyMiA4MCBaIiBmaWxsPSJ1cmwoI2JsdWVHcmFkKSIvPgogICAgPHRleHQgeD0iMTk1IiB5PSIxMjgiIGZvbnQtZmFtaWx5PSJBcmlhbCBCbGFjaywgSW1wYWN0LCBzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjY4IiBmaWxsPSIjMGY0YzgxIiBsZXR0ZXItc3BhY2luZz0iMiI+VkFOPC90ZXh0PgogICAgPHRleHQgeD0iMTkwIiB5PSIxNzIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjQwIiBmaWxsPSIjNDc1NTY5IiBzdHJva2U9IiNlYWIzMDgiIHN0cm9rZS13aWR0aD0iMS4yIiBsZXR0ZXItc3BhY2luZz0iMyI+TUVOREVaPC90ZXh0PgogICAgPHBhdGggZD0iTSAxODUgMTg2IEwgNDQ1IDE4MiBMIDQzNSAxOTAgTCAxODMgMTkzIFoiIGZpbGw9IiMwZjRjODEiLz4KICAgIDxwYXRoIGQ9Ik0gMTgyIDE5OCBMIDQxNSAxOTUgTCA0MDUgMjAyIEwgMTgwIDIwNCBaIiBmaWxsPSIjNjQ3NDhiIi8+CiAgPC9nPgo8L3N2Zz4=";
+  const STORAGE_KEY = 'bitacora_multi_escuela_s10_v2';
+
+  const INCIDENT_OPTIONS = [
+    'Agresión física',
+    'Agresión verbal',
+    'Daño material',
+    'Lenguaje obsceno',
+    'Manifestó agresividad',
+    'Incumplimiento de actividades',
+    'Accidente escolar',
+    'Falta de respeto al docente'
+  ];
+
+  let state = {
+    activeSchoolId: null,
+    schools: {}
+  };
+
+  let editingReportId = null;
+  let currentPreviewReport = null;
+
+  function formatFolio(num) {
+    const n = Math.max(1, parseInt(num, 10) || 1);
+    return String(n).padStart(3, '0');
+  }
+
+  function getTodayISO() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now.getTime() - offset).toISOString().split('T')[0];
+  }
+
+  function getCurrentTime() {
+    const now = new Date();
+    return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  }
+
+  function createDefaultSchool(name = 'Escuela 1') {
+    const id = 'esc_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    return {
+      id,
+      name,
+      cct: '',
+      shift: 'Matutino',
+      teacher: '',
+      director: '',
+      logo: '',
+      nextFolio: 1,
+      reports: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch (e) { console.error(e); }
+
+    if (!state.schools || Object.keys(state.schools).length === 0) {
+      const s1 = createDefaultSchool('Escuela 1');
+      const s2 = createDefaultSchool('Escuela 2');
+      const s3 = createDefaultSchool('Escuela 3');
+      state.schools = { [s1.id]: s1, [s2.id]: s2, [s3.id]: s3 };
+      state.activeSchoolId = s1.id;
+    }
+    if (!state.activeSchoolId || !state.schools[state.activeSchoolId]) {
+      state.activeSchoolId = Object.keys(state.schools)[0];
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function getActiveSchool() {
+    return state.schools[state.activeSchoolId];
+  }
+
+  function renderIncidentCheckboxes() {
+    const grid = document.getElementById('incidentTypesGrid');
+    grid.innerHTML = '';
+    INCIDENT_OPTIONS.forEach((opt, idx) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'inc-option';
+      lbl.innerHTML = `
+        <input type="checkbox" value="${opt}" id="inc_chk_${idx}" onchange="this.parentElement.classList.toggle('checked', this.checked)">
+        <span>${opt}</span>
+      `;
+      grid.appendChild(lbl);
+    });
+  }
+
+  function renderSchoolTabs() {
+    const container = document.getElementById('schoolTabs');
+    container.innerHTML = '';
+    Object.values(state.schools).forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'school-tab' + (sc.id === state.activeSchoolId ? ' active' : '');
+      const label = sc.name && sc.name.trim() ? sc.name.trim() : `Escuela ${idx + 1}`;
+      btn.textContent = label;
+      btn.onclick = () => switchSchool(sc.id);
+      container.appendChild(btn);
+    });
+  }
+
+  function switchSchool(schoolId) {
+    state.activeSchoolId = schoolId;
+    saveState();
+    renderSchoolTabs();
+    syncSchoolUI();
+    resetFormForNew(false);
+    renderHistory();
+  }
+
+  function addSchool() {
+    const count = Object.keys(state.schools).length + 1;
+    const name = prompt(`Nombre del Plantel / Escuela ${count}:`, `Escuela ${count}`);
+    if (name === null) return;
+    const newSc = createDefaultSchool(name.trim() || `Escuela ${count}`);
+    state.schools[newSc.id] = newSc;
+    state.activeSchoolId = newSc.id;
+    saveState();
+    renderSchoolTabs();
+    syncSchoolUI();
+    resetFormForNew(false);
+    renderHistory();
+    showToast('Nuevo plantel agregado');
+  }
+
+  function deleteCurrentSchool() {
+    const keys = Object.keys(state.schools);
+    if (keys.length <= 1) {
+      alert('Debe existir al menos una escuela configurada.');
+      return;
+    }
+    const sc = getActiveSchool();
+    if (confirm(`¿Eliminar el apartado "${sc.name || 'esta escuela'}" junto con todos sus folios e historial?`)) {
+      delete state.schools[state.activeSchoolId];
+      state.activeSchoolId = Object.keys(state.schools)[0];
+      saveState();
+      renderSchoolTabs();
+      syncSchoolUI();
+      resetFormForNew(false);
+      renderHistory();
+      showToast('Plantel eliminado');
+    }
+  }
+
+  function syncSchoolUI() {
+    const sc = getActiveSchool();
+    document.getElementById('schoolName').value = sc.name || '';
+    document.getElementById('schoolCCT').value = sc.cct || '';
+    document.getElementById('schoolShift').value = sc.shift || 'Matutino';
+    document.getElementById('teacherName').value = sc.teacher || '';
+    document.getElementById('directorName').value = sc.director || '';
+    document.getElementById('histSchoolLabel').textContent = sc.name || 'Plantel Activo';
+
+    const img = document.getElementById('logoPreview');
+    const ph = document.getElementById('logoPlaceholder');
+    if (sc.logo) {
+      img.src = sc.logo;
+      img.style.display = 'block';
+      ph.style.display = 'none';
+    } else {
+      img.style.display = 'none';
+      ph.style.display = 'block';
+    }
+  }
+
+  function saveSchoolMeta() {
+    const sc = getActiveSchool();
+    sc.name = document.getElementById('schoolName').value;
+    sc.cct = document.getElementById('schoolCCT').value;
+    sc.shift = document.getElementById('schoolShift').value;
+    sc.teacher = document.getElementById('teacherName').value;
+    sc.director = document.getElementById('directorName').value;
+    document.getElementById('histSchoolLabel').textContent = sc.name || 'Plantel Activo';
+    saveState();
+    renderSchoolTabs();
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxSide = 220;
+        const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const sc = getActiveSchool();
+        sc.logo = canvas.toDataURL('image/png');
+        saveState();
+        syncSchoolUI();
+        showToast('Escudo escolar guardado');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateManualFolio() {
+    const sc = getActiveSchool();
+    const val = parseInt(document.getElementById('folioInput').value, 10);
+    if (!isNaN(val) && val >= 1) {
+      document.getElementById('folioInput').value = formatFolio(val);
+      if (!editingReportId) {
+        sc.nextFolio = val;
+        saveState();
+      }
+    }
+  }
+
+  function resetFormForNew(notify = true) {
+    const sc = getActiveSchool();
+    editingReportId = null;
+    document.getElementById('folioInput').value = formatFolio(sc.nextFolio || 1);
+    document.getElementById('reportDate').value = getTodayISO();
+    document.getElementById('reportTime').value = getCurrentTime();
+    document.getElementById('studentName').value = '';
+    document.getElementById('subjectName').value = '';
+    document.getElementById('gradeName').value = '';
+    document.getElementById('groupName').value = '';
+    document.getElementById('incidentTitle').value = '';
+    document.getElementById('incidentDesc').value = '';
+    document.getElementById('incidentAgreements').value = '';
+    document.getElementById('parentName').value = '';
+
+    document.querySelectorAll('#incidentTypesGrid input[type="checkbox"]').forEach(chk => {
+      chk.checked = false;
+      chk.parentElement.classList.remove('checked');
+    });
+    if (notify) showToast('Listo para nuevo reporte (Folio ' + formatFolio(sc.nextFolio) + ')');
+  }
+
+  function saveReport(openPdfAfter) {
+    const sc = getActiveSchool();
+    const student = document.getElementById('studentName').value.trim();
+    if (!student) {
+      alert('Por favor escribe el nombre del alumno.');
+      return;
+    }
+
+    const selectedTypes = [];
+    document.querySelectorAll('#incidentTypesGrid input[type="checkbox"]:checked').forEach(chk => {
+      selectedTypes.push(chk.value);
+    });
+
+    const folioStr = formatFolio(document.getElementById('folioInput').value);
+
+    const reportObj = {
+      id: editingReportId || ('rep_' + Date.now()),
+      folio: folioStr,
+      date: document.getElementById('reportDate').value || getTodayISO(),
+      time: document.getElementById('reportTime').value || getCurrentTime(),
+      schoolName: sc.name,
+      cct: sc.cct,
+      shift: sc.shift,
+      teacher: sc.teacher,
+      director: sc.director,
+      logo: sc.logo,
+      student,
+      subject: document.getElementById('subjectName').value.trim(),
+      grade: document.getElementById('gradeName').value.trim(),
+      group: document.getElementById('groupName').value.trim(),
+      types: selectedTypes,
+      title: document.getElementById('incidentTitle').value.trim(),
+      description: document.getElementById('incidentDesc').value.trim(),
+      agreements: document.getElementById('incidentAgreements').value.trim(),
+      parentName: document.getElementById('parentName').value.trim()
+    };
+
+    if (editingReportId) {
+      const idx = sc.reports.findIndex(r => r.id === editingReportId);
+      if (idx !== -1) sc.reports[idx] = reportObj;
+    } else {
+      sc.reports.unshift(reportObj);
+      const usedNum = parseInt(folioStr, 10) || sc.nextFolio || 1;
+      sc.nextFolio = usedNum + 1;
+    }
+
+    saveState();
+    renderHistory();
+
+    if (openPdfAfter) {
+      openReportPreview(reportObj.id);
+    } else {
+      showToast('Reporte Folio ' + folioStr + ' guardado');
+    }
+
+    resetFormForNew(false);
+  }
+
+  function loadReportToEdit(reportId) {
+    const sc = getActiveSchool();
+    const rep = sc.reports.find(r => r.id === reportId);
+    if (!rep) return;
+
+    editingReportId = rep.id;
+    document.getElementById('folioInput').value = rep.folio;
+    document.getElementById('reportDate').value = rep.date;
+    document.getElementById('reportTime').value = rep.time;
+    document.getElementById('studentName').value = rep.student;
+    document.getElementById('subjectName').value = rep.subject;
+    document.getElementById('gradeName').value = rep.grade;
+    document.getElementById('groupName').value = rep.group;
+    document.getElementById('incidentTitle').value = rep.title;
+    document.getElementById('incidentDesc').value = rep.description;
+    document.getElementById('incidentAgreements').value = rep.agreements;
+    document.getElementById('parentName').value = rep.parentName || '';
+
+    document.querySelectorAll('#incidentTypesGrid input[type="checkbox"]').forEach(chk => {
+      const isChecked = (rep.types || []).includes(chk.value);
+      chk.checked = isChecked;
+      chk.parentElement.classList.toggle('checked', isChecked);
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('Editando Folio ' + rep.folio);
+  }
+
+  function deleteReport(reportId) {
+    const sc = getActiveSchool();
+    if (!confirm('¿Eliminar este reporte del historial?')) return;
+    sc.reports = sc.reports.filter(r => r.id !== reportId);
+    saveState();
+    renderHistory();
+    showToast('Reporte eliminado');
+  }
+
+  function renderHistory() {
+    const sc = getActiveSchool();
+    const q = (document.getElementById('historySearch').value || '').toLowerCase().trim();
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+
+    const filtered = (sc.reports || []).filter(r =>
+      r.student.toLowerCase().includes(q) ||
+      r.folio.toLowerCase().includes(q) ||
+      r.date.includes(q) ||
+      (r.title || '').toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="color:#64748b; text-align:center; padding:16px;">No hay reportes registrados en este plantel.</div>';
+      return;
+    }
+
+    filtered.forEach(rep => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <div class="history-info">
+          <div><strong>Folio ${rep.folio}</strong> — ${escapeHtml(rep.student)} (${escapeHtml(rep.grade)} "${escapeHtml(rep.group)}")</div>
+          <div style="font-size:0.86rem; color:#475569;">📅 ${rep.date} ⏰ ${rep.time} | Materia: ${escapeHtml(rep.subject || 'N/A')}</div>
+          <div class="history-tags">${(rep.types && rep.types.length) ? rep.types.join(' • ') : 'Sin categoría marcada'}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-green btn-sm" onclick="openReportPreview('${rep.id}')">📄 Ver / PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="loadReportToEdit('${rep.id}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteReport('${rep.id}')">🗑️</button>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function openReportPreview(reportId) {
+    const sc = getActiveSchool();
+    const rep = sc.reports.find(r => r.id === reportId);
+    if (!rep) return;
+    currentPreviewReport = rep;
+
+    const logoHtml = rep.logo ? `<img src="${rep.logo}" class="pdf-logo" alt="Escudo">` : '';
+    const typesHtml = (rep.types && rep.types.length) ? rep.types.join(', ') : 'No especificado';
+
+    document.getElementById('pdfPreviewBody').innerHTML = `
+      <img src="${WATERMARK_SRC}" class="rep-watermark" alt="">
+      <div class="rep-content">
+        <div class="pdf-head">
+          ${logoHtml}
+          <div style="flex:1; text-align:center;">
+            <div style="font-size:16px; font-weight:bold; text-transform:uppercase;">${escapeHtml(rep.schoolName || 'BITÁCORA ESCOLAR DE INCIDENCIAS')}</div>
+            <div style="font-size:12px; margin-top:3px;">CCT: <strong>${escapeHtml(rep.cct || 'N/A')}</strong> | TURNO: <strong>${escapeHtml(rep.shift || 'N/A')}</strong></div>
+            <div style="font-size:13px; font-weight:bold; margin-top:4px;">REPORTE DE INCIDENCIA ESCOLAR</div>
+          </div>
+          <div style="border:1.5px solid #000; padding:6px 10px; text-align:center; font-size:12px;">
+            <div>FOLIO</div>
+            <div style="font-size:16px; font-weight:bold; color:#b91c1c;">${rep.folio}</div>
+          </div>
+        </div>
+
+        <div class="pdf-box">
+          <div class="pdf-box-title">Datos Generales</div>
+          <div><strong>Fecha:</strong> ${rep.date} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Hora:</strong> ${rep.time}</div>
+          <div style="margin-top:4px;"><strong>Alumno(a):</strong> ${escapeHtml(rep.student)} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Grado y Grupo:</strong> ${escapeHtml(rep.grade)} "${escapeHtml(rep.group)}"</div>
+          <div style="margin-top:4px;"><strong>Materia:</strong> ${escapeHtml(rep.subject || 'N/A')} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Docente:</strong> ${escapeHtml(rep.teacher || 'N/A')}</div>
+        </div>
+
+        <div class="pdf-box">
+          <div class="pdf-box-title">Motivo de la Incidencia</div>
+          <div><strong>Clasificación:</strong> ${escapeHtml(typesHtml)}</div>
+          <div style="margin-top:4px;"><strong>Título:</strong> ${escapeHtml(rep.title || 'Sin título')}</div>
+        </div>
+
+        <div class="pdf-box">
+          <div class="pdf-box-title">Descripción de los Hechos</div>
+          <div style="min-height:70px; white-space:pre-wrap;">${escapeHtml(rep.description || ' ')}</div>
+        </div>
+
+        <div class="pdf-box">
+          <div class="pdf-box-title">Acuerdos y Compromisos</div>
+          <div style="min-height:70px; white-space:pre-wrap;">${escapeHtml(rep.agreements || ' ')}</div>
+        </div>
+
+        <div class="pdf-signs">
+          <div class="sign-col">
+            <div>${escapeHtml(rep.parentName || 'Nombre y Firma')}</div>
+            <strong>Padre, Madre o Tutor</strong>
+          </div>
+          <div class="sign-col">
+            <div>${escapeHtml(rep.teacher || 'Nombre y Firma')}</div>
+            <strong>Docente</strong>
+          </div>
+          <div class="sign-col">
+            <div>${escapeHtml(rep.director || 'Nombre y Firma')}</div>
+            <strong>Director(a) del Plantel</strong>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('pdfModal').classList.add('open');
+  }
+
+  function closePdfModal() {
+    document.getElementById('pdfModal').classList.remove('open');
+  }
+
+  async function saveOrShareFile(blob, fileName, mimeType) {
+    const file = new File([blob], fileName, { type: mimeType });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: fileName
+        });
+        showToast('Archivo listo');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Data = reader.result.split(',')[1];
+          await window.Capacitor.Plugins.Filesystem.writeFile({
+            path: 'Download/' + fileName,
+            data: base64Data,
+            directory: 'EXTERNAL_STORAGE',
+            recursive: true
+          });
+          alert('PDF guardado en Descargas:\n' + fileName);
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+    } catch (e) { console.error(e); }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Descargando: ' + fileName);
+  }
+
+  function exportReportPDF() {
+    const rep = currentPreviewReport;
+    if (!rep) return;
+
+    const toWinAnsi = (str) => {
+      let out = '';
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        if (c === 0x5c || c === 0x28 || c === 0x29) out += '\\' + s[i];
+        else if (c >= 32 && c <= 255) out += String.fromCharCode(c);
+        else out += '?';
+      }
+      return out;
+    };
+
+    const wrapLines = (text, maxChars) => {
+      const words = String(text || '').replace(/\r/g, '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      words.forEach(w => {
+        if (!w) return;
+        if ((cur + ' ' + w).trim().length <= maxChars) {
+          cur = (cur + ' ' + w).trim();
+        } else {
+          if (cur) lines.push(cur);
+          cur = w.substring(0, maxChars);
+        }
+      });
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [' '];
+    };
+
+    let cmd = [];
+    // Encabezado
+    cmd.push('BT /F2 13 Tf 42 745 Td (' + toWinAnsi((rep.schoolName || 'BITACORA ESCOLAR DE INCIDENCIAS').toUpperCase()) + ') Tj ET');
+    cmd.push('BT /F1 9.5 Tf 42 730 Td (' + toWinAnsi('CCT: ' + (rep.cct || 'N/A') + '   |   Turno: ' + (rep.shift || 'N/A') + '   |   REPORTE DE INCIDENCIA ESCOLAR') + ') Tj ET');
+    cmd.push('1 w 495 724 75 34 re S');
+    cmd.push('BT /F2 9 Tf 516 746 Td (FOLIO) Tj ET');
+    cmd.push('BT /F2 13 Tf 518 730 Td (' + toWinAnsi(rep.folio) + ') Tj ET');
+    cmd.push('1.2 w 42 716 m 570 716 l S');
+
+    // Datos Generales
+    cmd.push('0.92 g 42 692 528 16 re f 0 g');
+    cmd.push('0.6 w 42 634 528 74 re S');
+    cmd.push('BT /F2 9.5 Tf 48 696 Td (1. DATOS GENERALES) Tj ET');
+    cmd.push('BT /F1 9.5 Tf 48 678 Td (' + toWinAnsi('Fecha: ' + rep.date + '     |     Hora: ' + rep.time) + ') Tj ET');
+    cmd.push('BT /F1 9.5 Tf 48 662 Td (' + toWinAnsi('Alumno(a): ' + rep.student + '     |     Grado y Grupo: ' + (rep.grade || '') + ' "' + (rep.group || '') + '"') + ') Tj ET');
+    cmd.push('BT /F1 9.5 Tf 48 646 Td (' + toWinAnsi('Materia: ' + (rep.subject || 'N/A') + '     |     Docente: ' + (rep.teacher || 'N/A')) + ') Tj ET');
+
+    // Tipo de Incidencia
+    const typesStr = (rep.types && rep.types.length) ? rep.types.join(', ') : 'No especificado';
+    const typeLines = wrapLines('Clasificacion: ' + typesStr, 86);
+    cmd.push('0.92 g 42 606 528 16 re f 0 g');
+    cmd.push('0.6 w 42 548 528 74 re S');
+    cmd.push('BT /F2 9.5 Tf 48 610 Td (2. MOTIVO DE LA INCIDENCIA) Tj ET');
+    cmd.push('BT /F1 9.5 Tf 48 592 Td (' + toWinAnsi(typeLines[0] || '') + ') Tj ET');
+    if (typeLines[1]) cmd.push('BT /F1 9.5 Tf 48 578 Td (' + toWinAnsi(typeLines[1]) + ') Tj ET');
+    cmd.push('BT /F2 9.5 Tf 48 560 Td (' + toWinAnsi('Titulo: ' + (rep.title || 'Sin titulo').substring(0, 78)) + ') Tj ET');
+
+    // Descripcion
+    cmd.push('0.92 g 42 520 528 16 re f 0 g');
+    cmd.push('0.6 w 42 365 528 171 re S');
+    cmd.push('BT /F2 9.5 Tf 48 524 Td (3. DESCRIPCION DE LOS HECHOS) Tj ET');
+    const descLines = wrapLines(rep.description, 88).slice(0, 10);
+    let dy = 505;
+    descLines.forEach(line => {
+      cmd.push('BT /F1 9.5 Tf 48 ' + dy + ' Td (' + toWinAnsi(line) + ') Tj ET');
+      dy -= 14;
+    });
+
+    // Acuerdos
+    cmd.push('0.92 g 42 337 528 16 re f 0 g');
+    cmd.push('0.6 w 42 182 528 171 re S');
+    cmd.push('BT /F2 9.5 Tf 48 341 Td (4. ACUERDOS Y COMPROMISOS) Tj ET');
+    const agrLines = wrapLines(rep.agreements, 88).slice(0, 10);
+    let ay = 322;
+    agrLines.forEach(line => {
+      cmd.push('BT /F1 9.5 Tf 48 ' + ay + ' Td (' + toWinAnsi(line) + ') Tj ET');
+      ay -= 14;
+    });
+
+    // Firmas
+    cmd.push('0.8 w 45 95 m 195 95 l S');
+    cmd.push('BT /F1 8.5 Tf 55 82 Td (' + toWinAnsi((rep.parentName || '').substring(0, 26)) + ') Tj ET');
+    cmd.push('BT /F2 9 Tf 72 69 Td (Padre, Madre o Tutor) Tj ET');
+
+    cmd.push('0.8 w 230 95 m 380 95 l S');
+    cmd.push('BT /F1 8.5 Tf 240 82 Td (' + toWinAnsi((rep.teacher || '').substring(0, 26)) + ') Tj ET');
+    cmd.push('BT /F2 9 Tf 285 69 Td (Docente) Tj ET');
+
+    cmd.push('0.8 w 415 95 m 565 95 l S');
+    cmd.push('BT /F1 8.5 Tf 425 82 Td (' + toWinAnsi((rep.director || '').substring(0, 26)) + ') Tj ET');
+    cmd.push('BT /F2 9 Tf 445 69 Td (Director(a) del Plantel) Tj ET');
+
+    const streamText = cmd.join('\n');
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj',
+      '2 0 obj\n<< /Type /Pages /Kids [5 0 R] /Count 1 >>\nendobj',
+      '3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj',
+      '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj',
+      '5 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>\nendobj',
+      '6 0 obj\n<< /Length ' + streamText.length + ' >>\nstream\n' + streamText + '\nendstream\nendobj'
+    ];
+
+    let pdf = '%PDF-1.4\n';
+    let offsets = [0];
+    objects.forEach(obj => {
+      offsets.push(pdf.length);
+      pdf += obj + '\n';
+    });
+    const xrefPos = pdf.length;
+    pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+    for (let i = 1; i < offsets.length; i++) {
+      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const fileName = `Bitacora_Folio_${rep.folio}_${rep.student.substring(0, 22)}.pdf`.replace(/\s+/g, '_');
+
+    saveOrShareFile(blob, fileName, 'application/pdf');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  loadState();
+  renderIncidentCheckboxes();
+  renderSchoolTabs();
+  syncSchoolUI();
+  resetFormForNew(false);
+  renderHistory();
+</script>
+</body>
+</html>
